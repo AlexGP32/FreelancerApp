@@ -1,0 +1,38 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-freelancerapp}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Setează POSTGRES_PASSWORD în .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: FreelancerApp.Server/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__LicentaBaza: Host=db;Port=5432;Database=${POSTGRES_DB:-freelancerapp};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
+      Jwt__Cheie: ${Jwt__Cheie:?Setează Jwt__Cheie în .env}
+      Ollama__BaseUrl: ${Ollama__BaseUrl:-http://host.docker.internal:11434}
+      Ollama__Model: ${Ollama__Model:-}
+      PayPal__ClientId: ${PayPal__ClientId:-}
+      PayPal__Secret: ${PayPal__Secret:-}
+      PayPal__BaseUrl: ${PayPal__BaseUrl:-https://api-m.sandbox.paypal.com}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

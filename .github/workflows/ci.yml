@@ -1,0 +1,37 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+
+jobs:
+    server:
+        name: Build API (.NET 9)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-dotnet@v4
+              with:
+                  dotnet-version: '9.0.x'
+            - name: Restore
+              run: dotnet restore FreelancerApp.Server/FreelancerApp.Server.csproj
+            - name: Build
+              run: dotnet build FreelancerApp.Server/FreelancerApp.Server.csproj --configuration Release --no-restore
+
+    client:
+        name: Build client (React/Vite)
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: FreelancerApp.Client
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '22'
+                  cache: npm
+                  cache-dependency-path: FreelancerApp.Client/package-lock.json
+            - run: npm ci
+            - run: npm run build
