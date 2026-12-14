@@ -27,7 +27,7 @@ services:
       ConnectionStrings__LicentaBaza: Host=db;Port=5432;Database=${POSTGRES_DB:-freelancerapp};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
       Jwt__Cheie: ${Jwt__Cheie:?Setează Jwt__Cheie în .env}
       Ollama__BaseUrl: ${Ollama__BaseUrl:-http://host.docker.internal:11434}
-      Ollama__Model: ${Ollama__Model:-}
+      Ollama__Model: ${Ollama__Model:-bge-m3}
       PayPal__ClientId: ${PayPal__ClientId:-}
       PayPal__Secret: ${PayPal__Secret:-}
       PayPal__BaseUrl: ${PayPal__BaseUrl:-https://api-m.sandbox.paypal.com}
