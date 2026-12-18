@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using FreelancerApp.Server.Models;
+using FreelancerApp.Server.Reguli;
 using System.Net;
 using Npgsql;
 using System.Data;
@@ -257,12 +258,11 @@ namespace FreelancerApp.Server.Controllers
                         return BadRequest("Te rog selectează un tip de cont pentru a te autentifica.");
                     }
 
-                    string tabelCautat = "";
-                    if (cerere.Rol == "Client") tabelCautat = "\"CLIENT\"";
-                    else if (cerere.Rol == "Freelancer") tabelCautat = "\"FREELANCER\"";
-                    else if (cerere.Rol == "Expert_Legal") tabelCautat = "\"EXPERT_LEGAL\"";
-                    else if (cerere.Rol == "Admin") tabelCautat = "\"ADMIN\"";
-                    else return BadRequest($"Rol selectat invalid '{cerere.Rol}'");
+                    string? tabelCautat = RolReguli.TabelPentruRol(cerere.Rol);
+                    if (tabelCautat == null)
+                    {
+                        return BadRequest($"Rol selectat invalid '{cerere.Rol}'");
+                    }
 
                     string sqlVerificareRol = $"SELECT COUNT(*) FROM {tabelCautat} WHERE id_utilizator = @id";
                     using (var cmdRol = new NpgsqlCommand(sqlVerificareRol, connection))

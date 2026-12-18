@@ -19,7 +19,8 @@ jobs:
               run: dotnet restore FreelancerApp.Server/FreelancerApp.Server.csproj
             - name: Build
               run: dotnet build FreelancerApp.Server/FreelancerApp.Server.csproj --configuration Release --no-restore
-
+            - name: Run tests
+              run: dotnet test FreelancerApp.Tests/FreelancerApp.Tests.csproj --configuration Release
     client:
         name: Build client (React/Vite)
         runs-on: ubuntu-latest

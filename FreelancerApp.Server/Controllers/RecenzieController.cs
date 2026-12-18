@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.Extensions.Configuration;
 using FreelancerApp.Server.Models;
+using FreelancerApp.Server.Reguli;
 using Microsoft.AspNetCore.Authorization;
 
 namespace FreelancerApp.Server.Controllers
@@ -40,12 +41,12 @@ namespace FreelancerApp.Server.Controllers
                 return Unauthorized(new { eroare = "Token invalid." });
             }
 
-            if (request.Nota < 1 || request.Nota > 5)
+            if (!RecenzieReguli.NotaEsteValida(request.Nota))
             {
                 return BadRequest(new { eroare = "Nota trebuie să fie între 1 și 5." });
             }
 
-            if (request.TipAutor != "Freelancer" && request.TipAutor != "Client")
+            if (!RecenzieReguli.TipAutorEsteValid(request.TipAutor))
             {
                 return BadRequest(new { eroare = "Tip autor invalid." });
             }
